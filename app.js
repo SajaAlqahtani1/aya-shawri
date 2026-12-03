@@ -28,7 +28,16 @@ const state = {
   occasion: 'دوام',
   custom: '',
   myVote: null,
-  comment: ''
+  comment: '',
+  tab: null
+};
+
+/* شاشات ثابتة من تطبيق آيا الحالي (بدون تفاعل) */
+const STATIC = {
+  home: { img: 'img/home.jpg', label: 'الرئيسية' },
+  cats: { img: 'img/cats.jpg', label: 'الفئات' },
+  bout: { img: 'img/bout.jpg', label: 'بوتيكات آيا' },
+  me: { img: 'img/me.jpg', label: 'حسابي' }
 };
 
 /* ---------- icons ---------- */
@@ -66,6 +75,7 @@ function toast(msg) {
 }
 function go(i) {
   state.step = i;
+  state.tab = null;
   render();
   document.getElementById('screen').scrollTop = 0;
 }
@@ -149,7 +159,7 @@ function nameSheet() {
     <div class="chips">${OCCASIONS.map((o) =>
       `<button class="chip ${!state.custom && state.occasion === o ? 'on' : ''}" data-occ="${o}">${o}</button>`).join('')}</div>
     <div class="field"><label for="custom">أو اكتبي اسم من عندك</label>
-      <input id="custom" placeholder="مثلاً: عباية لعرس بنت خالتي" value="${state.custom}"></div>
+      <input id="custom" placeholder="مثلاً: عباية لحفل تخرجي" value="${state.custom}"></div>
     <div class="hint">اسم التصويت: <b id="occPreview">${occasionLabel()}</b></div>
     <div class="hint">${ic.clock} التصويت مفتوح 24 ساعة</div>
     <button class="btn-black" data-go="3">أنشئي رابط التصويت</button>
@@ -249,10 +259,17 @@ function resultScreen() {
 }
 
 /* ---------- render + events ---------- */
+function staticScreen(k) {
+  const v = STATIC[k];
+  return `<img src="${v.img}" alt="${v.label} في تطبيق آيا" style="width:100%;display:block">
+  <div style="height:100px"></div>
+  ${navbar(k)}`;
+}
+
 function render() {
   const s = STEPS[state.step].key;
   const screen = document.getElementById('screen');
-  screen.innerHTML =
+  screen.innerHTML = state.tab ? staticScreen(state.tab) :
     s === 'product' ? productScreen() :
     s === 'cart' ? cartScreen(false) :
     s === 'name' ? cartScreen(true) :
@@ -261,7 +278,10 @@ function render() {
 
   document.getElementById('steps').innerHTML = STEPS.map((st, i) =>
     `<button class="${i === state.step ? 'on' : ''}" data-step="${i}"><span>${i + 1}</span>${st.label}</button>`).join('');
-  document.getElementById('explain').textContent = STEPS[state.step].text;
+  document.getElementById('explain').textContent = state.tab
+    ? 'هذي شاشة ' + STATIC[state.tab].label + ' من تطبيق آيا الحالي. اضغطي السلة تحت عشان ترجعين لميزة شاوري.'
+    : STEPS[state.step].text;
+  document.querySelectorAll('#steps button').forEach((b) => { if (state.tab) b.classList.remove('on'); });
 }
 
 document.addEventListener('click', (e) => {
@@ -269,7 +289,13 @@ document.addEventListener('click', (e) => {
   if (!t) return;
   if (t.dataset.step) return go(+t.dataset.step);
   if (t.dataset.go) return go(+t.dataset.go);
-  if (t.dataset.nav) return t.dataset.nav === 'cart' ? go(1) : toast('هذا القسم مو جزء من الديمو');
+  if (t.dataset.nav) {
+    if (t.dataset.nav === 'cart') return go(1);
+    state.tab = t.dataset.nav;
+    render();
+    document.getElementById('screen').scrollTop = 0;
+    return;
+  }
   if (t.id === 'addShawri') {
     const id = state.productId;
     if (state.shawri.includes(id)) state.shawri = state.shawri.filter((x) => x !== id);
