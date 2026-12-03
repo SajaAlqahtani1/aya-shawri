@@ -143,7 +143,7 @@ function cartScreen(withSheet) {
   </div>
   <div class="pad" style="display:flex;flex-direction:column;gap:10px;margin-top:14px">${items}
     <div class="total"><span>المجموع</span><b>${total} ر.س</b></div>
-    <button class="btn-line" style="margin-bottom:110px">إتمام الطلب</button>
+    <button class="btn-line" style="margin-bottom:16px">إتمام الطلب</button>
   </div>
   ${navbar('cart')}
   ${withSheet ? nameSheet() : ''}`;
@@ -251,7 +251,7 @@ function resultScreen() {
     <div class="quote">"لونها رسمي ويطلع عليك مرة حلو" <small>- أمي</small></div>
     <div class="quote">"خفيفة وعملية للدوام" <small>- ريم</small></div>
   </div>
-  <div class="pad" style="padding-top:16px;padding-bottom:110px;display:flex;flex-direction:column;gap:10px">
+  <div class="pad" style="padding-top:16px;padding-bottom:16px;display:flex;flex-direction:column;gap:10px">
     <button class="btn-black" id="buyWin">${ic.bag('#fff')} أضيفي الفايزة للسلة</button>
     <button class="btn-line" data-go="0">شاوري على عبايات ثانية</button>
   </div>
@@ -262,7 +262,7 @@ function resultScreen() {
 function staticScreen(k) {
   const v = STATIC[k];
   return `<img src="${v.img}" alt="${v.label} في تطبيق آيا" style="width:100%;display:block">
-  <div style="height:100px"></div>
+  <div style="height:16px"></div>
   ${navbar(k)}`;
 }
 
