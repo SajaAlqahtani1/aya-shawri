@@ -77,7 +77,7 @@ function go(i) {
   state.step = i;
   state.tab = null;
   render();
-  document.getElementById('screen').scrollTop = 0;
+  window.scrollTo(0, 0);
 }
 function navbar(active) {
   const items = [['home', 'الرئيسية', ic.home], ['cats', 'الفئات', ic.grid], ['bout', 'بوتيكات آيا', ic.badge], ['cart', 'السلة', ic.bag('currentColor')], ['me', 'حسابي', ic.user]];
@@ -92,7 +92,7 @@ function productScreen() {
   const off = Math.round((1 - p.price / p.old) * 100);
   return `
   <div class="p-head">
-    <button class="circle" aria-label="رجوع">${ic.back}</button>
+    <button class="circle" aria-label="رجوع" data-nav="home">${ic.back}</button>
     <div class="txt"><b>${p.fast ? 'تصلك خلال 3 ساعات' : 'تصلك خلال 3-10 أيام'}</b><small>${p.fast ? 'اطلبيها خلال <i>6</i>س <i>3</i>د' : 'اطلبي الآن واحصلي على توصيل سريع'}</small></div>
     <div class="pillgroup"><button class="circle" aria-label="مشاركة">${ic.share}</button><button class="circle" aria-label="السلة" data-go="1">${ic.bag()}</button></div>
   </div>
@@ -115,6 +115,7 @@ function productScreen() {
       <span class="badge-count">${state.shawri.length}</span>
     </button>
     <button class="btn-black" data-go="1">${ic.bag('#fff')} أضيفي إلى السلة</button>
+    <p class="demo-tag">عرض تفاعلي · فكرة وتصميم سجى القحطاني</p>
   </div>`;
 }
 
@@ -143,7 +144,8 @@ function cartScreen(withSheet) {
   </div>
   <div class="pad" style="display:flex;flex-direction:column;gap:10px;margin-top:14px">${items}
     <div class="total"><span>المجموع</span><b>${total} ر.س</b></div>
-    <button class="btn-line" style="margin-bottom:16px">إتمام الطلب</button>
+    <button class="btn-line">إتمام الطلب</button>
+    <p class="demo-tag" style="padding-bottom:100px">عرض تفاعلي · فكرة وتصميم سجى القحطاني</p>
   </div>
   ${navbar('cart')}
   ${withSheet ? nameSheet() : ''}`;
@@ -215,7 +217,7 @@ function voteScreen() {
       <button class="btn-line" style="background:transparent;color:#fff">حمّلي تطبيق آيا</button>
       <button class="btn-black" style="background:#fff;color:#000" data-go="5">شوفي النتيجة</button>
     </div>` : `<div class="pad hint" style="text-align:center;padding-top:14px">اختاري العباية اللي تشوفينها أحلى عليها</div>`}
-  <div style="height:40px"></div>`;
+  <p class="demo-tag" style="padding:24px 16px 40px">عرض تفاعلي · فكرة وتصميم سجى القحطاني</p>`;
 }
 
 function resultScreen() {
@@ -251,7 +253,7 @@ function resultScreen() {
     <div class="quote">"لونها رسمي ويطلع عليك مرة حلو" <small>- أمي</small></div>
     <div class="quote">"خفيفة وعملية للدوام" <small>- ريم</small></div>
   </div>
-  <div class="pad" style="padding-top:16px;padding-bottom:16px;display:flex;flex-direction:column;gap:10px">
+  <div class="pad" style="padding-top:16px;padding-bottom:110px;display:flex;flex-direction:column;gap:10px">
     <button class="btn-black" id="buyWin">${ic.bag('#fff')} أضيفي الفايزة للسلة</button>
     <button class="btn-line" data-go="0">شاوري على عبايات ثانية</button>
   </div>
@@ -262,7 +264,7 @@ function resultScreen() {
 function staticScreen(k) {
   const v = STATIC[k];
   return `<img src="${v.img}" alt="${v.label} في تطبيق آيا" style="width:100%;display:block">
-  <div style="height:16px"></div>
+  <div style="height:100px"></div>
   ${navbar(k)}`;
 }
 
@@ -276,12 +278,6 @@ function render() {
     s === 'share' ? shareScreen() :
     s === 'vote' ? voteScreen() : resultScreen();
 
-  document.getElementById('steps').innerHTML = STEPS.map((st, i) =>
-    `<button class="${i === state.step ? 'on' : ''}" data-step="${i}"><span>${i + 1}</span>${st.label}</button>`).join('');
-  document.getElementById('explain').textContent = state.tab
-    ? 'هذي شاشة ' + STATIC[state.tab].label + ' من تطبيق آيا الحالي. اضغطي السلة تحت عشان ترجعين لميزة شاوري.'
-    : STEPS[state.step].text;
-  document.querySelectorAll('#steps button').forEach((b) => { if (state.tab) b.classList.remove('on'); });
 }
 
 document.addEventListener('click', (e) => {
@@ -293,7 +289,7 @@ document.addEventListener('click', (e) => {
     if (t.dataset.nav === 'cart') return go(1);
     state.tab = t.dataset.nav;
     render();
-    document.getElementById('screen').scrollTop = 0;
+    window.scrollTo(0, 0);
     return;
   }
   if (t.id === 'addShawri') {
